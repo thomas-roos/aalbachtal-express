@@ -169,12 +169,26 @@ def main():
                       client_secret=secret, fb_exchange_token=user)["access_token"]
     pages = {p["id"]: p for p in graph("me/accounts", access_token=long_user,
                                        fields="id,name,access_token", limit=100).get("data", [])}
-    print("Pages you granted: " + (", ".join(p["name"] for p in pages.values()) or "none"))
+    print("Pages listed for you: " + (", ".join(p["name"] for p in pages.values()) or "none")
+          + " (pages of a business portfolio may be missing here and are asked for directly)")
 
     failed = []
     for page_id, repo in targets:
         print(f"\n== {repo}")
         page = pages.get(page_id)
+        if not page:
+            # Pages owned by a business portfolio are not always listed in /me/accounts,
+            # but the token can be requested from the page itself.
+            url = GRAPH + page_id + "?" + urllib.parse.urlencode(
+                {"fields": "id,name,access_token", "access_token": long_user})
+            try:
+                with urllib.request.urlopen(url, timeout=30) as r:
+                    page = json.load(r)
+                if "access_token" not in page:
+                    page = None
+            except urllib.error.HTTPError as e:
+                print(f"  /{page_id}: {e.read().decode('utf-8', 'replace')[:300]}")
+                page = None
         if not page:
             print(f"  page {page_id} is missing: you must be its admin and select it in the login dialog")
             failed.append(repo)
