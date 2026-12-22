@@ -46,6 +46,11 @@ Every scheduled run also re-enables the schedule, which GitHub would otherwise s
   Step-by-step guide: [docs/facebook-token.md](docs/facebook-token.md); the helper
   `tools/facebook_token.py . ../<other repo>` logs in via the browser, stores the secret in both
   repositories and starts the workflow. Without a token the feed comes from the WordPress page while that still exists.
+- **Fotos from Facebook**: when `albums.enabled` is true in `tools/fetch_facebook.json`, the same run
+  turns every photo album of the Facebook page (except profile and cover pictures, `skip_types`)
+  into a gallery album under `/fotos/` (`tools/fetch_facebook_albums.py`): new albums and photos
+  appear automatically, deleted ones disappear. Sites with `enabled: false` use
+  `tools/import_gallery.py` (local photo archive) instead.
 - **Termine**: the Google calendar is embedded live, so it needs no update.
 
 ## Fotos (gallery)

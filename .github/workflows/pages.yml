@@ -74,6 +74,45 @@ jobs:
         if: steps.feed.outputs.rc != '0' && steps.feed.outputs.rc != '2'
         run: git checkout -- data static && git clean -fdq static/feed
 
+      - name: Update photo albums from Facebook
+        id: albums
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+          FB_GRAPH_VERSION: ${{ vars.FB_GRAPH_VERSION }}
+        run: |
+          set +e
+          if python3 -c 'import json,sys; sys.exit(0 if json.load(open("tools/fetch_facebook.json")).get("albums",{}).get("enabled") else 1)'; then
+            python3 -m pip install --quiet --user pillow
+          fi
+          python3 tools/fetch_facebook_albums.py
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          case $rc in
+            0) ;;
+            3) echo "::warning title=Photo albums::No FB_PAGE_TOKEN; the gallery stays as committed." ;;
+            *) echo "::error title=Photo albums::The album update failed; the committed gallery stays online." ;;
+          esac
+          exit 0
+
+      - name: Commit album changes
+        if: steps.albums.outputs.rc == '0'
+        run: |
+          git add -A content/fotos static/fotos 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Albums unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update photo albums from Facebook"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Discard a failed album update
+        if: steps.albums.outputs.rc != '0'
+        run: git checkout -- content static 2>/dev/null; git clean -fdq content/fotos static/fotos 2>/dev/null; true
+
       - name: Report feed status in an issue
         if: github.event_name != 'push'
         env:

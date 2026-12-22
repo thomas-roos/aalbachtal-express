@@ -7,7 +7,7 @@
 <article class="page type-page status-publish hentry gallery-album">
 	<header class="entry-header">
 		<h1 class="entry-title">{{ .Title }}</h1>
-		<p class="gallery-album-meta">{{ .Params.date_text }} · {{ len .Params.images }} Fotos · <a href="{{ .Parent.RelPermalink }}">alle Alben</a></p>
+		<p class="gallery-album-meta">{{ .Params.date_text }} · {{ len .Params.images }} Fotos · <a href="{{ .Parent.RelPermalink }}">alle Alben</a>{{ with .Params.facebook }} · <a href="{{ . }}" target="_blank" rel="noopener">auf Facebook</a>{{ end }}</p>
 	</header>
 	<div class="entry-content">
 		{{ .Content }}
