@@ -1,98 +1,80 @@
 # Facebook token for the news feed
 
 The workflow reads the posts of the Facebook page with the Graph API. It needs a **Page access
-token** that does not expire, stored as repository secret `FB_PAGE_TOKEN`. It takes about 15 minutes, once
-per page. You don't need App Review, business verification or a paid account. The app can stay in
-development mode, because only you, as its admin, use it on your own page.
+token** that does not expire, stored as repository secret `FB_PAGE_TOKEN`.
+`tools/facebook_token.py` gets the token, checks it, stores it and starts the workflow. Only two
+things stay manual, because Meta has no API for them:
 
-You need:
+- creating the Meta app, once (about 5 minutes),
+- logging in to Facebook and clicking "Allow" each time the script runs.
 
-- a Facebook account that is an **admin of the page with full control** (Page → Settings →
-  Page setup → Page access; "Facebook access" with full control),
-- for step 5 with the helper script: Python 3 and, optionally, the GitHub CLI `gh` (logged in).
+You don't need App Review, business verification or a paid account. The app stays in
+development mode, because only you, as its admin, use it on your own pages.
 
-## 1. Register as a Meta developer (once)
+## Requirements
 
-Open <https://developers.facebook.com/>, log in with the page admin's Facebook account, and click
-**Get started**. Confirm the account (phone or email) and accept the terms.
+- A Facebook account that is an **admin of the page(s) with full control**.
+- Python 3 and the GitHub CLI `gh`, logged in (`gh auth login`).
+- Both repositories cloned next to each other, if you do both pages in one go.
 
-## 2. Create an app (once, for both pages)
+## Once: create the Meta app
 
-1. **My Apps → Create app**.
-2. App name, e.g. `Website feed`; contact email: yours.
-3. Use case: **Other**, then app type **Business**. (If the dialog offers no "Other", pick
-   "Manage everything on your Page".) No business portfolio is needed: choose "I don't want
-   to connect a business portfolio yet".
-4. Create the app. Leave it in **Development** mode: do not publish it.
-5. **App settings → Basic**: note the **App ID** and the **App secret** (click "Show").
-   Treat the secret like a password.
+1. Open <https://developers.facebook.com/>, log in with the page admin's account, and click
+   **Get started** to register as a developer (confirm phone or email, accept the terms).
+2. **My Apps → Create app**. Name e.g. `Website feed`; use case **Other**, app type
+   **Business**; "I don't want to connect a business portfolio yet". One app serves both pages.
+3. In the app dashboard: **Add product → Facebook Login for Business → Set up**. Under its
+   **Settings**, enter `http://localhost:8765/callback` in **Valid OAuth Redirect URIs** and save.
+   (In development mode Meta usually accepts localhost addresses anyway; entering it does no harm.)
+4. Leave the app in **Development** mode: do not publish it.
 
-## 3. Get a user token in the Graph API Explorer
+Meta changes these dialogs now and then. If a name differs, look for the closest equivalent:
+the app needs Facebook Login and the redirect address above.
 
-1. Open <https://developers.facebook.com/tools/explorer/>.
-2. Right-hand panel: **Meta App** = your app; **User or Page** = "User Token".
-3. **Permissions**: add
-   - `pages_show_list`
-   - `pages_read_engagement`
-   - `pages_read_user_content`
-4. Click **Generate Access Token**. In the Facebook dialog, choose **"Opt in to current Pages
-   only"** / edit the selection, tick the page(s) (Aalbachtaler Musikverein, Aalbachtal-Express),
-   and allow everything.
-5. Copy the token from the "Access Token" field. It is only valid for about an hour, so do
-   step 4 next.
-
-## 4. Turn it into a Page token that does not expire
-
-### With the helper script (recommended)
-
-In a clone of the repository:
+## Each time: run the script
 
 ```sh
-tools/facebook_token.py --repo thomas-roos/aalbachtal-express
+cd aalbachtal-express
+tools/facebook_token.py . ../aalbachtaler-musikverein
 ```
 
-It asks for the App ID, App secret and the user token (hidden input). Then it does
-the following:
+The steps:
 
-1. Exchanges the user token for a long-lived one.
-2. Lists your pages and asks which one to use.
-3. Checks that the Page token never expires, has the three permissions and can read posts.
-4. Asks before storing the token as secret `FB_PAGE_TOKEN` via `gh`.
+1. On the first run it asks for the **App ID** and **App secret** (App settings → Basic) and keeps
+   them in `~/.config/facebook-page-token/app.json` (only readable by you).
+2. It opens the Facebook login in your browser: log in, **select both pages**, and click **Allow**.
+3. It turns the login into Page tokens that do not expire. For each repository, it takes the page
+   from `facebook_page_id` in `tools/fetch_facebook.json` and checks the token's type, expiry,
+   permissions and access to posts.
+4. It stores the token as secret `FB_PAGE_TOKEN` and starts the workflow.
 
-For the second page, run it again with `--repo thomas-roos/aalbachtaler-musikverein`. The user token
-from step 3 can be used for both runs while it is valid (about an hour).
-
-### By hand
-
-1. In the Explorer, run
-   `oauth/access_token?grant_type=fb_exchange_token&client_id=<App ID>&client_secret=<App secret>&fb_exchange_token=<user token>`.
-   The result is a long-lived user token (60 days).
-2. Put that token into the "Access Token" field and run `me/accounts`. Every page there has
-   its own `access_token`; a Page token obtained from a long-lived user token **does not expire**.
-3. Check it in the [Access Token Debugger](https://developers.facebook.com/tools/debug/accesstoken/):
-   Type "Page", Expires "Never", Scopes contain the three permissions.
-4. Store it in GitHub: repository → **Settings → Secrets and variables → Actions → New
-   repository secret**, name `FB_PAGE_TOKEN`, value = the Page token.
-
-## 5. Test
-
-Actions → **Build and deploy** → **Run workflow** (or `gh workflow run pages.yml --repo …`).
-The run summary must say *Feed source: Facebook Graph API*. The bot then commits
+The run summary of the workflow must then say *Feed source: Facebook Graph API*. The bot commits
 `data/facebook.json` and `static/feed/`, and the News page shows the current posts with dates.
+The script never writes a token to disk or to the screen.
+
+Options: `--no-run` stores the secret without starting the workflow. `--paste` is for when the
+browser login does not work. Get a user token in the
+[Graph API Explorer](https://developers.facebook.com/tools/explorer/) instead: choose your app,
+add the permissions `pages_show_list`, `pages_read_engagement` and `pages_read_user_content`,
+click "Generate Access Token", select the pages, and paste the token into the script within
+the hour.
 
 ## When the token stops working
 
-A Page token without expiry still becomes invalid when one of these happens:
+The token has no expiry date, but it becomes invalid when one of these happens:
 
 - the person who created it changes their Facebook password,
 - that person loses the admin role on the page,
 - that person removes the app from their Facebook account,
-- Meta logs the person out for security reasons,
-- the app is deleted.
+- Meta logs the person out for security reasons.
 
-The site then keeps showing the last feed, and the workflow opens an issue "Facebook feed
-update fails". Repeat steps 3–4 (the app stays) and the next run closes the issue.
+The script also shows a "data access until" date. Meta ends an app's data access after 90 days
+without use; Page tokens are normally not affected, but if the feed stops around that date,
+this is the cause.
+
+In every case the site keeps showing the last feed, and the workflow opens an issue "Facebook
+feed update fails". Run the script again, and the next run closes the issue.
 
 Optional repository variables (Settings → Secrets and variables → Actions → Variables):
-`FB_PAGE_ID` if the token should read another page than its own, `FB_POST_LIMIT` (default 6),
-`FB_GRAPH_VERSION` (e.g. `v23.0`; default: the app's version).
+`FB_PAGE_ID` (default: the token's own page), `FB_POST_LIMIT` (default 6), `FB_GRAPH_VERSION`
+(e.g. `v23.0`; default: the app's version).

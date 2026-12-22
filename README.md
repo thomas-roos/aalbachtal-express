@@ -44,8 +44,8 @@ Every scheduled run also re-enables the schedule, which GitHub would otherwise s
 
 - **Facebook**: needs a non-expiring Page access token as repository secret `FB_PAGE_TOKEN`.
   Step-by-step guide: [docs/facebook-token.md](docs/facebook-token.md); the helper
-  `tools/facebook_token.py` turns the Graph API Explorer token into the Page token, checks it
-  and stores the secret. Without a token the feed comes from the WordPress page while that still exists.
+  `tools/facebook_token.py . ../<other repo>` logs in via the browser, stores the secret in both
+  repositories and starts the workflow. Without a token the feed comes from the WordPress page while that still exists.
 - **Termine**: the Google calendar is embedded live, so it needs no update.
 
 ## GitHub Pages and the domain
