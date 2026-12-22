@@ -21,15 +21,19 @@ development mode, because only you, as its admin, use it on your own pages.
 
 1. Open <https://developers.facebook.com/>, log in with the page admin's account, and click
    **Get started** to register as a developer (confirm phone or email, accept the terms).
-2. **My Apps → Create app**. Name e.g. `Website feed`; use case **Other**, app type
-   **Business**; "I don't want to connect a business portfolio yet". One app serves both pages.
-3. In the app dashboard: **Add product → Facebook Login for Business → Set up**. Under its
-   **Settings**, enter `http://localhost:8765/callback` in **Valid OAuth Redirect URIs** and save.
-   (In development mode Meta usually accepts localhost addresses anyway; entering it does no harm.)
-4. Leave the app in **Development** mode: do not publish it.
+2. **My Apps → Create app**. Name e.g. `Website feed`, contact email: yours.
+3. Use case: filter **Content management**, pick **Manage everything on your Page**
+   (German UI: "Alles auf deiner Seite verwalten").
+4. Business portfolio: **"I don't want to connect a business portfolio yet"**. One app serves
+   both pages. Then Next → Create app, which accepts Meta's platform terms.
+5. In the app: **Use cases → Manage everything on your Page → Customize**, and click **Add** for
+   `pages_read_engagement` and `pages_read_user_content` (`pages_show_list` is there already).
+6. Leave the app in **Development** mode: do not publish it. No redirect address has to be
+   entered: in development mode Meta accepts `http://localhost` redirects automatically (and
+   refuses to save them).
 
 Meta changes these dialogs now and then. If a name differs, look for the closest equivalent:
-the app needs Facebook Login and the redirect address above.
+the app needs the Pages use case with the three permissions.
 
 ## Each time: run the script
 
