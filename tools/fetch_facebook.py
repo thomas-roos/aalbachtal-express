@@ -64,6 +64,21 @@ def store_image(url, keep):
     return "feed/" + name
 
 
+# Facebook's text for a shared post whose original is not public (or deleted)
+UNAVAILABLE = ("Dies passiert, wenn der Eigentümer", "This content isn't available", "Dieser Inhalt ist momentan nicht verfügbar",
+               "This happens when the owner", "Dieser Inhalt ist derzeit nicht verfügbar")
+
+
+def extra_images(post_id, permalink, keep):
+    """Images from the repository for a post whose shared content Facebook does not hand out:
+    "post_images" in tools/fetch_facebook.json maps a post ID to files under static/."""
+    out = []
+    for f in (CFG.get("post_images") or {}).get(post_id, []):
+        if os.path.exists(os.path.join(ROOT, "static", f)):
+            out.append({"src": f, "link": permalink})
+    return out
+
+
 def video_embed(url):
     return "https://www.facebook.com/plugins/video.php?href=" + urllib.parse.quote(url, safe="") + "&show_text=false"
 
@@ -158,7 +173,7 @@ def from_wordpress(keep):
 
 # --------------------------------------------------------------------------- Graph API
 
-FIELDS = ("id,created_time,message,permalink_url,"
+FIELDS = ("id,created_time,message,permalink_url,full_picture,"
           "attachments{media_type,type,url,title,description,media,target,"
           "subattachments.limit(100){media,url,target,type}},"
           "reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),shares")
@@ -215,6 +230,15 @@ def from_graph(token, keep):
             if att.get("type") == "share" and att.get("title"):
                 name_link = {"text": att["title"], "url": att.get("url", "")}
             description = att.get("description", "") if att.get("description") != message else ""
+        if description.startswith(UNAVAILABLE) or att.get("type") == "unavailable":
+            description = ""
+        if not images and not video:
+            # a shared post whose original is not public: the post's own preview picture, or
+            # a picture kept in the repository for it
+            images = extra_images(p["id"], permalink, keep)
+            if not images and p.get("full_picture"):
+                images = [{"src": store_image(p["full_picture"], keep), "link": permalink}]
+            count = len(images)
         posts.append({
             "id": p["id"],
             "permalink": permalink,
