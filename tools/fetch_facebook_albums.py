@@ -116,16 +116,26 @@ def save_photo(src_url, large, thumb):
 
 
 def existing_albums():
-    out = {}
+    """The albums this script made, by Facebook album ID. Several files for one album (left by
+    an older version of this script) are merged: the copy with the most photos stays."""
+    found = {}
     for p in CONTENT.glob("*.md"):
         text = p.read_text()
-        if MARK not in text[:600]:
+        if f'"generated": "{MARK}"' not in text:
             continue
         try:
             front = json.loads(text[: text.index("\n}\n") + 2])
         except ValueError:
             continue
-        out[front.get("facebook_id")] = (p.stem, front)
+        found.setdefault(front.get("facebook_id"), []).append((p.stem, front))
+    out = {}
+    for fid, copies in found.items():
+        copies.sort(key=lambda c: -len(list((STATIC / c[0]).glob("*.webp"))))
+        out[fid] = copies[0]
+        for slug, _ in copies[1:]:
+            (CONTENT / f"{slug}.md").unlink()
+            shutil.rmtree(STATIC / slug, ignore_errors=True)
+            print(f"{slug}: removed (duplicate of {copies[0][0]})")
     return out
 
 

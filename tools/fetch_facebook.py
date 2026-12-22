@@ -70,7 +70,7 @@ UNAVAILABLE = ("Dies passiert, wenn der Eigentümer", "This content isn't availa
 
 
 def extra_images(post_id, permalink, keep):
-    """Images from the repository for a post whose shared content Facebook does not hand out:
+    """Fallback images from the repository for a post for which Facebook hands out no picture:
     "post_images" in tools/fetch_facebook.json maps a post ID to files under static/."""
     out = []
     for f in (CFG.get("post_images") or {}).get(post_id, []):
@@ -233,11 +233,12 @@ def from_graph(token, keep):
         if description.startswith(UNAVAILABLE) or att.get("type") == "unavailable":
             description = ""
         if not images and not video:
-            # a shared post whose original is not public: the post's own preview picture, or
-            # a picture kept in the repository for it
-            images = extra_images(p["id"], permalink, keep)
-            if not images and p.get("full_picture"):
+            # a shared post whose original is not public: Facebook's preview picture of the post,
+            # or else a picture kept in the repository for it (post_images)
+            if p.get("full_picture"):
                 images = [{"src": store_image(p["full_picture"], keep), "link": permalink}]
+            else:
+                images = extra_images(p["id"], permalink, keep)
             count = len(images)
         posts.append({
             "id": p["id"],
