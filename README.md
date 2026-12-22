@@ -52,6 +52,12 @@ Every scheduled run also re-enables the schedule, which GitHub would otherwise s
   (`tools/fetch_facebook_albums.py`): new albums and photos appear automatically, deleted ones
   disappear. Photos are stored as WebP (longest side `max_size`, square thumbnails). Old photos
   stay in the Git history; if the repository grows too big, rewrite the history and force-push.
+  Here `from_year` is 2022: the older Facebook albums (1.6 GB in all) would exceed GitHub
+  Pages' 1 GB limit.
+- **Fotos from the local archive**: 2025 and 2026 have no Facebook albums. Their `online` folders
+  come from `~/Dokumente/express/fotos` via `tools/import_gallery.py` (settings in
+  `tools/import_gallery.json`: `from_year`/`to_year`). Run it locally and commit; it converts only
+  new or changed photos. From 2027 on, albums go to Facebook again.
 - **Termine**: the Google calendar is embedded live, so it needs no update.
 
 ## GitHub Pages and the domain

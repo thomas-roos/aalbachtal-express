@@ -11,6 +11,7 @@
     "max_size": 1600,
     "thumb_size": 360,
     "quality": 82,
-    "menu_weight": 25
+    "menu_weight": 25,
+    "from_year": 2022
   }
 }

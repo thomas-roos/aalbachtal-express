@@ -8,6 +8,7 @@ tools/fetch_facebook.json:
   types        Facebook album types to show, default ["normal"]: the albums created on the
                page; Facebook's own albums (profile, cover, wall = timeline photos, mobile
                uploads, app) are left out
+  from_year    only albums whose event year is this or later (older ones are removed)
   max_size     longest side of the large image; thumb_size: edge of the square thumbnails
   quality      WebP quality
 
@@ -172,6 +173,8 @@ def main():
         created = datetime.fromisoformat(al["created_time"].replace("+0000", "+00:00")).astimezone(TZ)
         name = (al.get("name") or "").strip() or "Fotos"
         date, date_text, year, title, key = event_date(name, created)
+        if CFG.get("from_year") and year < int(CFG["from_year"]):
+            continue
         old = known[al["id"]][0] if al["id"] in known else None
         used_slugs.discard(old)
         base = slugify(f"{key} {title}") or al["id"]

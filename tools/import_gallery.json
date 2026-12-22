@@ -1,0 +1,13 @@
+{
+  "_comment": "Albums from the local archive (online folders) for the years that are not on Facebook; Facebook albums: tools/fetch_facebook.json",
+  "source": "~/Dokumente/express/fotos",
+  "from_year": 2025,
+  "to_year": 2026,
+  "logo": null,
+  "logo_width": 0.3,
+  "max_size": 1600,
+  "thumb_size": 360,
+  "quality": 82,
+  "menu_weight": 25,
+  "titles": {}
+}
