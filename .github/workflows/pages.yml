@@ -41,6 +41,8 @@ jobs:
         env:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+          FB_POST_LIMIT: ${{ vars.FB_POST_LIMIT }}
+          FB_GRAPH_VERSION: ${{ vars.FB_GRAPH_VERSION }}
         run: |
           set +e
           python3 tools/fetch_facebook.py

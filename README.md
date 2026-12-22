@@ -42,17 +42,10 @@ the next successful scheduled or manual run closes it. Each run shows the source
 Every scheduled run also re-enables the schedule, which GitHub would otherwise switch off after
 60 days without repository activity.
 
-- **Facebook**: needs a Page access token as repository secret `FB_PAGE_TOKEN`
-  (Settings → Secrets and variables → Actions). Without it the feed comes from the WordPress page while that still exists.
-  1. Create an app at <https://developers.facebook.com/> (type "Business").
-  2. In the Graph API Explorer pick the app, add the permissions `pages_show_list`,
-     `pages_read_engagement` and `pages_read_user_content`, generate a user token and
-     choose the page.
-  3. Exchange it for a long-lived user token
-     (`GET /oauth/access_token?grant_type=fb_exchange_token&client_id=<app-id>&client_secret=<app-secret>&fb_exchange_token=<token>`),
-     then call `GET /me/accounts` with it: the `access_token` of the page there does not expire.
-  4. Store that page token as `FB_PAGE_TOKEN`. Optional variable `FB_PAGE_ID`
-     (default: the page the token belongs to).
+- **Facebook**: needs a non-expiring Page access token as repository secret `FB_PAGE_TOKEN`.
+  Step-by-step guide: [docs/facebook-token.md](docs/facebook-token.md); the helper
+  `tools/facebook_token.py` turns the Graph API Explorer token into the Page token, checks it
+  and stores the secret. Without a token the feed comes from the WordPress page while that still exists.
 - **Termine**: the Google calendar is embedded live, so it needs no update.
 
 ## GitHub Pages and the domain
