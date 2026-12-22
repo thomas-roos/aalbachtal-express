@@ -5,14 +5,17 @@ Writes data/facebook.json and downloads the post images to static/feed/
 (Facebook image URLs expire after a few days, so the site serves its own copies).
 Images no longer used by any post are deleted. Settings: tools/fetch_facebook.json.
 
-Modes
-  (default)          Facebook Graph API. Needs a Page access token in FB_PAGE_TOKEN.
-                     Optional: FB_PAGE_ID (default "me" = the page the token belongs to),
-                     FB_POST_LIMIT (default 6), FB_GRAPH_VERSION (default v23.0).
-                     Without a token it changes nothing and exits 0, so the committed
-                     feed stays online.
-  --from-wordpress   Parse the feed that the WordPress plugin "Feed Them Social" renders on
-                     the old WordPress front page (used once to seed the repo).
+Sources, in this order
+  1. Facebook Graph API, when FB_PAGE_TOKEN holds a Page access token.
+     Optional: FB_PAGE_ID (default "me" = the page the token belongs to),
+     FB_POST_LIMIT (default 6), FB_GRAPH_VERSION (default: none, the app's version).
+  2. Otherwise the old WordPress front page (wordpress_url in tools/fetch_facebook.json), as long
+     as WordPress still serves it: the feed the plugin "Feed Them Social" renders there.
+     --from-wordpress forces this source.
+  Without either source nothing changes and the exit code is 3, so the committed feed stays online.
+
+Exit codes: 0 feed updated or unchanged; 1 error, nothing written; 2 the Graph API failed and the
+feed came from WordPress instead; 3 no source available. A summary goes to $GITHUB_STEP_SUMMARY.
 """
 import hashlib
 import html
@@ -74,8 +77,27 @@ def html_to_text(fragment):
 
 # --------------------------------------------------------------------------- WordPress seed
 
+class NoSource(Exception):
+    pass
+
+
+class GraphError(Exception):
+    pass
+
+
+def summary(text):
+    print(text)
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(text + "\n")
+
+
 def from_wordpress(keep):
     doc = http(CFG["wordpress_url"])
+    if not re.search(r'<meta name="generator" content="WordPress', doc) or "fts-jal-fb-group-display" not in doc:
+        # After the domain moves to GitHub Pages this URL serves this very site: no source.
+        raise NoSource(f"{CFG['wordpress_url']} is no WordPress page with a Feed Them Social feed")
     feed = doc[doc.index("fts-jal-fb-group-display"):doc.index('<div id="fb-root">')]
     chunks = re.split(r"<div class=['\"](?:fts-fb-photo-post-wrap )?fts-jal-single-fb-post(?: fts-fb-video-post-wrap)?['\"]\s*>", feed)[1:]
     tz = ZoneInfo(CFG.get("timezone", "Europe/Berlin"))
@@ -144,17 +166,20 @@ FIELDS = ("id,created_time,message,permalink_url,"
 
 def graph(path, token, version, **params):
     params["access_token"] = token
-    url = f"https://graph.facebook.com/{version}/{path}?{urllib.parse.urlencode(params)}"
+    base = "https://graph.facebook.com/" + (version + "/" if version else "")
+    url = f"{base}{path}?{urllib.parse.urlencode(params)}"
     try:
         return json.loads(http(url))
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", "replace")
-        raise SystemExit(f"Graph API error {e.code} for /{path}: {body}")
+        raise GraphError(f"Graph API error {e.code} for /{path}: {body}")
+    except urllib.error.URLError as e:
+        raise GraphError(f"Graph API not reachable: {e}")
 
 
 def from_graph(token, keep):
     page_id = os.environ.get("FB_PAGE_ID") or "me"
-    version = os.environ.get("FB_GRAPH_VERSION") or "v23.0"
+    version = os.environ.get("FB_GRAPH_VERSION", "")
     limit = int(os.environ.get("FB_POST_LIMIT") or 6)
     info = graph(page_id, token, version, fields="id,name,link,picture.type(square){url}")
     page = {
@@ -210,14 +235,31 @@ def from_graph(token, keep):
 
 def main():
     keep = set()
-    if "--from-wordpress" in sys.argv:
-        feed = from_wordpress(keep)
-    else:
-        token = os.environ.get("FB_PAGE_TOKEN")
-        if not token:
-            print("FB_PAGE_TOKEN is not set: the feed stays as committed.")
-            return 0
-        feed = from_graph(token, keep)
+    token = os.environ.get("FB_PAGE_TOKEN")
+    status = 0
+    try:
+        feed = None
+        if token and "--from-wordpress" not in sys.argv:
+            try:
+                feed = from_graph(token, keep)
+                summary("**Feed source:** Facebook Graph API")
+            except GraphError as e:
+                summary(f"**Facebook Graph API failed:** {e}")
+                keep.clear()
+                status = 2
+        if feed is None:
+            feed = from_wordpress(keep)
+            summary(f"**Feed source:** WordPress page {CFG['wordpress_url']}"
+                    + ("" if token else " (no `FB_PAGE_TOKEN` secret yet)"))
+    except NoSource as e:
+        summary(f"**No feed source:** {e}. The committed feed stays online.")
+        return 3
+    except (urllib.error.URLError, ValueError) as e:
+        summary(f"**Feed update failed:** {e}. The committed feed stays online.")
+        return 1
+    if not feed["posts"]:
+        summary("**Feed update failed:** the source returned no posts. The committed feed stays online.")
+        return 1
 
     old = {}
     if os.path.exists(DATA):
@@ -230,15 +272,15 @@ def main():
         with open(DATA, "w", encoding="utf-8") as f:
             json.dump(feed, f, ensure_ascii=False, indent=2)
             f.write("\n")
-        print(f"Feed updated: {len(feed['posts'])} posts.")
+        summary(f"Feed updated: {len(feed['posts'])} posts.")
     else:
-        print("Feed unchanged.")
+        summary(f"Feed unchanged ({len(feed['posts'])} posts).")
 
     for name in os.listdir(IMGDIR) if os.path.isdir(IMGDIR) else []:
         if name not in keep:
             os.remove(os.path.join(IMGDIR, name))
             print("removed", name)
-    return 0
+    return status
 
 
 if __name__ == "__main__":

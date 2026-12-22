@@ -2,6 +2,9 @@
 #
 # Runs on every push to main, daily, by hand ("Run workflow" in the Actions tab), and on
 #   gh api repos/<owner>/<repo>/dispatches -f event_type=update-feeds
+#
+# If the feed cannot be updated, the site is still deployed with the last feed, and an issue
+# labelled "feed-update" is opened (and closed again by the next successful run).
 name: Build and deploy
 
 on:
@@ -15,6 +18,8 @@ on:
 
 permissions:
   contents: write   # commit the updated feed
+  issues: write     # report feed problems
+  actions: write    # keep the daily schedule enabled
   pages: write
   id-token: write
 
@@ -32,14 +37,25 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Update Facebook feed
-        # Without the secret, or if Facebook fails, the committed feed is published unchanged.
-        continue-on-error: true
+        id: feed
         env:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
-        run: python3 tools/fetch_facebook.py
+        run: |
+          set +e
+          python3 tools/fetch_facebook.py
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          case $rc in
+            0) ;;
+            2) echo "::warning title=Facebook feed::The Graph API failed; the feed was taken from the WordPress page." ;;
+            3) echo "::warning title=Facebook feed::No feed source (no working FB_PAGE_TOKEN and no WordPress page); the feed stays as committed." ;;
+            *) echo "::error title=Facebook feed::The feed update failed; the committed feed stays online." ;;
+          esac
+          exit 0
 
       - name: Commit feed changes
+        if: steps.feed.outputs.rc == '0' || steps.feed.outputs.rc == '2'
         run: |
           git add data/facebook.json static/feed
           if git diff --cached --quiet; then
@@ -52,9 +68,47 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
+      - name: Discard a failed feed update
+        if: steps.feed.outputs.rc != '0' && steps.feed.outputs.rc != '2'
+        run: git checkout -- data static && git clean -fdq static/feed
+
+      - name: Report feed status in an issue
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC: ${{ steps.feed.outputs.rc }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create feed-update --color d93f0b --description "Automatic Facebook feed update" --force >/dev/null
+          open=$(gh issue list --label feed-update --state open --json number --jq '.[0].number')
+          if [ "$RC" = 0 ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --comment "The feed update works again: $RUN_URL"
+            fi
+          else
+            msg="The daily Facebook feed update did not work (exit code $RC): $RUN_URL
+          The site was deployed with the last working feed.
+          - 1: error, see the run log
+          - 2: the Graph API failed (token expired or revoked?), the feed came from the WordPress page
+          - 3: no source: no working \`FB_PAGE_TOKEN\` and the WordPress page is gone
+          See README → Feeds for creating a new Page access token."
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "Still failing (exit code $RC): $RUN_URL"
+            else
+              gh issue create --title "Facebook feed update fails" --label feed-update --body "$msg"
+            fi
+          fi
+
+      - name: Keep the daily schedule enabled
+        # GitHub disables scheduled workflows after 60 days without repository activity.
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pages.yml/enable"
+
       - name: Install Hugo
         run: |
-          curl -sSL -o "${RUNNER_TEMP}/hugo.deb" \
+          curl -sSfL -o "${RUNNER_TEMP}/hugo.deb" \
             "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
           sudo dpkg -i "${RUNNER_TEMP}/hugo.deb"
 

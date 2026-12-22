@@ -35,8 +35,15 @@ by hand (Actions → "Build and deploy" → "Run workflow") or by
 It fetches the latest posts of the Facebook page, commits `data/facebook.json` and the images
 when they changed, builds the site and deploys it to GitHub Pages.
 
+Feed sources, in this order: the Facebook Graph API (secret `FB_PAGE_TOKEN`); if that is missing
+or fails, the feed on the old WordPress front page, as long as WordPress still serves it. If the
+update fails, the site is deployed with the last feed and an issue labelled `feed-update` is opened;
+the next successful scheduled or manual run closes it. Each run shows the source in its summary.
+Every scheduled run also re-enables the schedule, which GitHub would otherwise switch off after
+60 days without repository activity.
+
 - **Facebook**: needs a Page access token as repository secret `FB_PAGE_TOKEN`
-  (Settings → Secrets and variables → Actions). Without it the committed feed stays online.
+  (Settings → Secrets and variables → Actions). Without it the feed comes from the WordPress page while that still exists.
   1. Create an app at <https://developers.facebook.com/> (type "Business").
   2. In the Graph API Explorer pick the app, add the permissions `pages_show_list`,
      `pages_read_engagement` and `pages_read_user_content`, generate a user token and
