@@ -36,6 +36,8 @@ UPLOAD_ALIASES = CFG.get("upload_aliases", [])
 EXTERNAL = CFG.get("external", {})
 # Scripts/styles in <head> or the footer to leave out, matched against the tag (plugins that need a server).
 DROP = [re.compile(p) for p in CFG.get("drop_assets", [])]
+# Files maintained in this repository (e.g. optimized): path -> reason. Never downloaded again.
+KEEP = CFG.get("keep", {})
 # page id -> slug to use instead of the WordPress slug
 SLUGS = {int(k): v for k, v in CFG.get("slug_overrides", {}).items()}
 UA = {"User-Agent": "Mozilla/5.0 (site mirror)"}
@@ -62,7 +64,7 @@ def save(path, data):
 def mirror(path, seen):
     """Download SITE+path to static/path. Follows url() references in CSS."""
     path = urllib.parse.unquote(path.split("?")[0].split("#")[0])
-    if path in seen or path in EXTERNAL or "*" in path or "/js/dist/" in path or not path.startswith("/wp-"):
+    if path in seen or path in EXTERNAL or path in KEEP or "*" in path or "/js/dist/" in path or not path.startswith("/wp-"):
         return
     seen.add(path)
     try:
