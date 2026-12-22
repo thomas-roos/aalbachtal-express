@@ -1,5 +1,5 @@
 {
-  "source": "wordpress",
+  "source": "graph",
   "page": {
     "link": "https://www.facebook.com/115534715141985",
     "name": "Aalbachtal-Express",
@@ -7,49 +7,49 @@
   },
   "posts": [
     {
-      "id": "",
-      "permalink": "https://www.facebook.com/524731539654975/posts/1808272991300817",
-      "created_time": "2026-11-10T17:00:00+0000",
+      "id": "115534715141985_1808272991300817",
+      "permalink": "https://www.facebook.com/1862285355899580/posts/1808272991300817",
+      "created_time": "2026-11-10T17:00:12+0000",
       "time_text": null,
       "message": "- 🚂📍Oberleinach, Feuerwehrfest, 07.11.2026 - DAS war definitiv ein Saisonabschluss ganz nach unserem Geschmack! Oberleinach, es war geil bei euch! Danke ❤️🔥#Oberleinach #Feuerwehrfest #140Jahr #aalbachtalexpress #saisonabschluss",
       "description": "",
       "name_link": null,
       "images": [
         {
-          "link": "https://www.facebook.com/524731539654975/posts/1808272991300817",
-          "src": "feed/eb687c0b0d69362e.jpg"
+          "src": "feed/eb687c0b0d69362e.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1808272854634164&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1808272894634160&set=a.524724456322350&type=3",
-          "src": "feed/2232801652c68cdd.jpg"
+          "src": "feed/2232801652c68cdd.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1808272894634160&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1808272881300828&set=a.524724456322350&type=3",
-          "src": "feed/d8fbe5b179422c11.jpg"
+          "src": "feed/d8fbe5b179422c11.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1808272881300828&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1808272877967495&set=a.524724456322350&type=3",
-          "src": "feed/8add4a1d819620c9.jpg"
+          "src": "feed/8add4a1d819620c9.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1808272877967495&set=a.524724456322350&type=3"
         }
       ],
-      "photo_count": 13,
+      "photo_count": 19,
       "video": null,
       "likes": 39,
       "comments": 0,
       "shares": 2
     },
     {
-      "id": "",
-      "permalink": "https://www.facebook.com/photo.php?fbid=1799503365511113&set=a.524724456322350&type=3",
-      "created_time": "2026-11-03T17:00:00+0000",
+      "id": "115534715141985_1799503402177776",
+      "permalink": "https://www.facebook.com/1862285355899580/posts/1799503402177776",
+      "created_time": "2026-11-03T17:00:15+0000",
       "time_text": null,
       "message": "Nach 10 Jahren stand Melli vergangenen Samstag in Abtswind das letzte Mal als festes Mitglied des Aalbachtal Express auf der Bühne. Das bedeutet es ist Zeit Danke zu sagen, liebe Melli ❤️ Danke für 10 gemeinsame Jahre mit dir auf der Bühne, jede Menge Spaß, Leidenschaft für gute Live Musik und jede Menge gemeinsame Erinnerungen die wir sicher nicht vergessen werden! Danke das du es 10 Jahre mit uns ausgehalten hast 🤪 Es war uns eine Ehre und wir hoffen sehr, dass du uns immer mal wieder als Aushilfe auf der Bühne Gesellschaft leisten wirst oder du wirst jetzt einfach einer unsere Groupies vor der Bühne. 🤪 Egal wie, wir freuen uns auf ein Wiedersehen ❤️ Bis dahin, mach es gut - Deine Jungs und Mädels vom Aalbachtal Express\n#aalbachtalexpress #melli #abschied #dankefüralles #bisbald",
       "description": "",
       "name_link": null,
       "images": [
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1799503365511113&set=a.524724456322350&type=3",
-          "src": "feed/5287c33631a8b831.jpg"
+          "src": "feed/5287c33631a8b831.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1799503365511113&set=a.524724456322350&type=3"
         }
       ],
       "photo_count": 1,
@@ -59,9 +59,9 @@
       "shares": 1
     },
     {
-      "id": "",
-      "permalink": "https://www.facebook.com/115534715141985_115534715141985_1793292979465485",
-      "created_time": "2026-10-29T15:15:00+0000",
+      "id": "115534715141985_1793292979465485",
+      "permalink": "https://www.facebook.com/reel/945423251711508/",
+      "created_time": "2026-10-29T15:15:25+0000",
       "time_text": null,
       "message": "So langsam neigt sich unsere Tour dem Ende entgegen, deshalb nutzt die letzten Termine nochmal aus und geht mit uns gemeinsam nochmal richtig steil! Wir sehen uns diesen Samstag in Abtswind auf dem Weinfest ☝🏻🍷 Don’t miss it! 🤩 #weinfest #abtswind #endspurt #dontmissit #aalbachtalexpress",
       "description": "",
@@ -70,7 +70,7 @@
       "photo_count": 0,
       "video": {
         "image": "feed/0f4e4abd7565d0a4.jpg",
-        "embed": "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2F115534715141985_115534715141985_1793292979465485&show_text=false",
+        "embed": "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F945423251711508%2F&show_text=false",
         "width": 405,
         "height": 720
       },
@@ -79,101 +79,101 @@
       "shares": 0
     },
     {
-      "id": "",
-      "permalink": "https://www.facebook.com/524731539654975/posts/1789566929838090",
-      "created_time": "2026-10-26T17:25:00+0000",
+      "id": "115534715141985_1789566929838090",
+      "permalink": "https://www.facebook.com/1862285355899580/posts/1789566929838090",
+      "created_time": "2026-10-26T17:25:28+0000",
       "time_text": null,
       "message": "- 🚂📍Neuenbuch, Kerb, 17.10.2026 - Danke Neuenbuch, es war uns wie jedes Jahr ein Fest bei euch spielen zu dürfen 🔥🤩🐷 #Kerb #Neuenbuch #aalbachtalexpress",
       "description": "",
       "name_link": null,
       "images": [
         {
-          "link": "https://www.facebook.com/524731539654975/posts/1789566929838090",
-          "src": "feed/a360e7ad90082c71.jpg"
+          "src": "feed/a360e7ad90082c71.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1789566799838103&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1789566846504765&set=a.524724456322350&type=3",
-          "src": "feed/bc01d3e622caf754.jpg"
+          "src": "feed/bc01d3e622caf754.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1789566846504765&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1789566789838104&set=a.524724456322350&type=3",
-          "src": "feed/6c309a28a1001fbf.jpg"
+          "src": "feed/6c309a28a1001fbf.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1789566789838104&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1789566836504766&set=a.524724456322350&type=3",
-          "src": "feed/1aa91a7339d738ee.jpg"
+          "src": "feed/1aa91a7339d738ee.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1789566836504766&set=a.524724456322350&type=3"
         }
       ],
-      "photo_count": 13,
+      "photo_count": 20,
       "video": null,
       "likes": 12,
       "comments": 0,
       "shares": 0
     },
     {
-      "id": "",
-      "permalink": "https://www.facebook.com/524731539654975/posts/1786211010173682",
-      "created_time": "2026-10-23T16:00:00+0000",
+      "id": "115534715141985_1786211010173682",
+      "permalink": "https://www.facebook.com/1862285355899580/posts/1786211010173682",
+      "created_time": "2026-10-23T16:00:39+0000",
       "time_text": null,
       "message": "- 🚂📍Unterweissenbrunn, Kirmes, 16.10.2026 - Das war ein sensationeller Start ins vergangene Wochenende in Unterweissenbrunn 🤩 Ihr Rhöner könnt definitiv feiern! 🔥 #Unterweissenbrunn #kirmes #UWB #aalbachtalexpress #dierhönistschön",
       "description": "",
       "name_link": null,
       "images": [
         {
-          "link": "https://www.facebook.com/524731539654975/posts/1786211010173682",
-          "src": "feed/7fb2f2348a01c74f.jpg"
+          "src": "feed/7fb2f2348a01c74f.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1786210900173693&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1786210883507028&set=a.524724456322350&type=3",
-          "src": "feed/bea3aeccddec5227.jpg"
+          "src": "feed/bea3aeccddec5227.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1786210883507028&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1786210896840360&set=a.524724456322350&type=3",
-          "src": "feed/e7e090f9a6ca6772.jpg"
+          "src": "feed/e7e090f9a6ca6772.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1786210896840360&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1786210916840358&set=a.524724456322350&type=3",
-          "src": "feed/d5a7817ad59f8790.jpg"
+          "src": "feed/d5a7817ad59f8790.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1786210916840358&set=a.524724456322350&type=3"
         }
       ],
-      "photo_count": 13,
+      "photo_count": 15,
       "video": null,
       "likes": 3,
       "comments": 0,
       "shares": 0
     },
     {
-      "id": "",
-      "permalink": "https://www.facebook.com/524731539654975/posts/1781725717288878",
-      "created_time": "2026-10-19T16:00:00+0000",
+      "id": "115534715141985_1781725717288878",
+      "permalink": "https://www.facebook.com/1862285355899580/posts/1781725717288878",
+      "created_time": "2026-10-19T16:00:44+0000",
       "time_text": null,
       "message": "- 🚂📍Revenahe, Oktoberfest, 03.10.2026 - Auch am zweiten Abend habt ihr mit uns das Festzelt abgerissen! Grandioses Wochenende, das definitiv in Erinnerung bleibt! Bis nächstes Jahr, Revenahe 😍🔥 #revenahe #oktoberfest #wiesn #aalbachtalexpress #djjannik",
       "description": "",
       "name_link": null,
       "images": [
         {
-          "link": "https://www.facebook.com/524731539654975/posts/1781725717288878",
-          "src": "feed/39901358a9a8f5c8.jpg"
+          "src": "feed/39901358a9a8f5c8.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1781725533955563&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1781725553955561&set=a.524724456322350&type=3",
-          "src": "feed/1f76a905b172e259.jpg"
+          "src": "feed/1f76a905b172e259.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1781725553955561&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1781725543955562&set=a.524724456322350&type=3",
-          "src": "feed/3983234193dc4377.jpg"
+          "src": "feed/3983234193dc4377.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1781725543955562&set=a.524724456322350&type=3"
         },
         {
-          "link": "https://www.facebook.com/photo.php?fbid=1781725567288893&set=a.524724456322350&type=3",
-          "src": "feed/4eaf6e939fb11e93.jpg"
+          "src": "feed/4eaf6e939fb11e93.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1781725567288893&set=a.524724456322350&type=3"
         }
       ],
-      "photo_count": 13,
+      "photo_count": 20,
       "video": null,
       "likes": 14,
       "comments": 0,
       "shares": 0
     }
   ],
-  "updated": "2026-12-22T12:12:44Z"
+  "updated": "2026-12-22T18:16:52Z"
 }
