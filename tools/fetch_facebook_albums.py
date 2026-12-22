@@ -192,8 +192,8 @@ def main():
         out = STATIC / slug
         (out / "t").mkdir(parents=True, exist_ok=True)
         old_sizes = {i[0]: (i[1], i[2]) for i in known.get(al["id"], (None, {}))[1].get("images", [])}
-        images, added = [], 0
-        for ph in all_pages(f"{al['id']}/photos", token, fields="id,images,name", limit=100):
+        images, added, uploaded = [], 0, {}
+        for ph in all_pages(f"{al['id']}/photos", token, fields="id,images,name,created_time", limit=100):
             pid = ph["id"]
             large, thumb = out / f"{pid}.webp", out / "t" / f"{pid}.webp"
             if large.exists() and thumb.exists() and pid in old_sizes:
@@ -205,6 +205,8 @@ def main():
                 w, h = save_photo(best["source"], large, thumb)
                 added += 1
             images.append([pid, w, h])
+            uploaded[pid] = ph.get("created_time", "")
+        images.sort(key=lambda i: (uploaded.get(i[0], ""), int(i[0]) if i[0].isdigit() else 0))  # in upload order, oldest first
         keep = {i[0] for i in images}
         for p in list(out.glob("*.webp")):
             if p.stem not in keep:

@@ -33,7 +33,7 @@ import subprocess
 import sys
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import datetime, date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,6 +72,20 @@ def parse_album(folder):
     return {"year": y, "date": date(y, mo or 1, d or 1), "title": title, "date_text": text, "key": key}
 
 
+def taken_at(f):
+    """When a photo was taken: EXIF DateTimeOriginal (or DateTime), else the file's modification time."""
+    try:
+        from PIL import Image
+        with Image.open(f) as im:
+            exif = im.getexif()
+            t = exif.get_ifd(0x8769).get(36867) or exif.get(306)
+        if t:
+            return datetime.strptime(str(t).strip()[:19], "%Y:%m:%d %H:%M:%S").timestamp()
+    except Exception:
+        pass
+    return f.stat().st_mtime
+
+
 def nice_title(s):
     s = re.sub(r"(?<=[a-zäöüß])(?=[A-ZÄÖÜ])", " ", s)          # KilianiWürzburg -> Kiliani Würzburg
     s = re.sub(r"(?<=[A-Za-zäöüß])(?=\d)|(?<=\d)(?=[A-Za-zÄÖÜ])", " ", s)
@@ -104,7 +118,7 @@ def find_albums():
         files = sorted((f for f in every if f.suffix.lower() in PHOTO_EXT),
                        key=lambda f: (len(f.relative_to(online).parts), str(f.relative_to(online)).lower()))
         others = len(every) - len(files)
-        files = [(f, f.relative_to(online)) for f in files]
+        files = [(f, f.relative_to(online)) for f in sorted(files, key=taken_at)]   # in the order they were taken
         if files:
             albums.append({**info, "folder": d.name, "files": files, "others": others})
     if skipped:
