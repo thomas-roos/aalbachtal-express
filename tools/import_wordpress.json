@@ -1,0 +1,7 @@
+{
+  "site": "https://www.aalbachtal-express.de",
+  "upload_aliases": [],
+  "external": {},
+  "slug_overrides": {"318": "video", "84": "partner"},
+  "drop_assets": ["SFSI", "sfsi", "ultimate-social-media-icons", "jquery-ui-core"]
+}

@@ -1,0 +1,18 @@
+{{- /* "2 Monate zuvor", like Feed Them Social. Input: a time. static/js/site.js updates it in the browser. */ -}}
+{{- $s := int (now.Sub (time .)).Seconds -}}
+{{- $units := slice
+    (slice 31536000 "Jahr" "Jahre")
+    (slice 2592000 "Monat" "Monate")
+    (slice 604800 "Woche" "Wochen")
+    (slice 86400 "Tag" "Tage")
+    (slice 3600 "Stunde" "Stunden")
+    (slice 60 "Minute" "Minuten")
+    (slice 1 "Sekunde" "Sekunden") -}}
+{{- $out := "" -}}
+{{- range $units -}}
+  {{- if and (not $out) (ge $s (index . 0)) -}}
+    {{- $n := div $s (index . 0) -}}
+    {{- $out = printf "%d %s zuvor" $n (cond (eq $n 1) (index . 1) (index . 2)) -}}
+  {{- end -}}
+{{- end -}}
+{{- or $out "gerade eben" -}}

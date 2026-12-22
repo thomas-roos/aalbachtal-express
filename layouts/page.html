@@ -1,0 +1,17 @@
+{{ define "main" }}
+<div class="wrap">
+	<div id="primary" class="content-area">
+		<main id="main" class="site-main">
+
+<article id="post-{{ .Params.wp_id }}" class="post-{{ .Params.wp_id }} page type-page status-publish hentry">
+	<header class="entry-header">
+		<h1 class="entry-title">{{ .Title }}</h1>			</header><!-- .entry-header -->
+	<div class="entry-content">
+		{{ partial "content.html" . }}
+	</div><!-- .entry-content -->
+</article><!-- #post-{{ .Params.wp_id }} -->
+
+		</main><!-- #main -->
+	</div><!-- #primary -->
+</div><!-- .wrap -->
+{{ end }}

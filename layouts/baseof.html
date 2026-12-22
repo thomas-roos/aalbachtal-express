@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de" class="no-js no-svg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="profile" href="https://gmpg.org/xfn/11">
+
+<script>
+(function(html){html.className = html.className.replace(/\bno-js\b/,'js')})(document.documentElement);
+</script>
+{{- if .IsHome }}
+{{- /* Old WordPress links such as /?page_id=55 lead to the front page: send them on to the page. */}}
+{{- $map := dict }}{{ range site.Pages }}{{ if .Params.wp_id }}{{ $map = merge $map (dict (string .Params.wp_id) .RelPermalink) }}{{ end }}{{ end }}
+<script>
+(function(){var m=location.search.match(/[?&](?:page_id|p)=(\d+)/),map={{ $map | jsonify | safeJS }};if(m&&map[m[1]]&&map[m[1]]!==location.pathname){location.replace(map[m[1]]);}})();
+</script>
+{{- end }}
+<title>{{ if .IsHome }}{{ site.Title }} &#8211; {{ site.Params.description }}{{ else }}{{ .Title }} &#8211; {{ site.Title }}{{ end }}</title>
+<meta name='robots' content='max-image-preview:large' />
+<link rel="canonical" href="{{ .Permalink }}" />
+{{ partial "wp/head.html" . }}
+</head>
+
+<body class="{{ if .IsHome }}home {{ end }}wp-singular page-template-default page{{ with .Params.wp_id }} page-id-{{ . }}{{ end }}{{ with site.Params.customLogo }} wp-custom-logo{{ end }} wp-embed-responsive wp-theme-twentyseventeen{{ range split site.Params.bodyClass " " }}{{ if and . (ne . "wp-custom-logo") }} {{ . }}{{ end }}{{ end }}{{ if .IsHome }} twentyseventeen-front-page{{ end }} has-header-image page-one-column title-tagline-hidden colors-light">
+<div id="page" class="site">
+	<a class="skip-link screen-reader-text" href="#content">
+		Zum Inhalt springen	</a>
+
+	{{ partial "header.html" . }}
+
+	<div class="site-content-contain">
+		<div id="content" class="site-content">
+{{ block "main" . }}{{ end }}
+		</div><!-- #content -->
+
+		<footer id="colophon" class="site-footer">
+			<div class="wrap">
+{{ with site.Params.footerWidgets }}{{ partial "fix-urls.html" . }}{{ end }}
+<div class="site-info">
+		{{- with site.GetPage site.Params.imprint }}
+		<a href="{{ .RelPermalink }}" class="imprint">{{ .Title }}</a>
+		{{- end }}
+</div><!-- .site-info -->
+			</div><!-- .wrap -->
+		</footer><!-- #colophon -->
+	</div><!-- .site-content-contain -->
+</div><!-- #page -->
+{{ partial "wp/footer.html" . }}
+<script defer id="site-js" src="{{ "js/site.js" | relURL }}"></script>
+{{ partial "wp/svg-icons.html" . }}
+</body>
+</html>

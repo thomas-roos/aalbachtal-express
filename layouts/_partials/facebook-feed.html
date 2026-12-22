@@ -1,0 +1,47 @@
+{{- /* The Facebook page feed, in the markup of the WordPress plugin "Feed Them Social".
+       Data: data/facebook.json, written by tools/fetch_facebook.py (GitHub Action, daily). */ -}}
+{{- with hugo.Data.facebook -}}
+{{- $page := .page -}}
+{{- $view := site.Params.feed.viewOnFacebook | default "Auf Facebook ansehen" -}}
+<div class="fts-jal-fb-header">{{ with site.Params.feed.headerDesc }}<div class="fts-jal-fb-group-header-desc"></div>{{ end }}</div><div class="fts-jal-fb-group-display fts-simple-fb-wrapper feed_dynamic_class_page">
+{{- range $i, $p := .posts }}
+{{- $n := $p.photo_count | default (len $p.images) }}
+{{- $link := $p.permalink }}
+{{- $wrap := "fts-jal-single-fb-post" }}
+{{- if $p.video }}{{ $wrap = "fts-jal-single-fb-post fts-fb-video-post-wrap" }}{{ else if eq $n 1 }}{{ $wrap = "fts-fb-photo-post-wrap fts-jal-single-fb-post" }}{{ end }}
+<div class="{{ $wrap }}" ><div  class="fts-jal-fb-right-wrap"><div class="fts-jal-fb-top-wrap "><div class="fts-jal-fb-user-thumb"><a href="{{ $page.link }}" target="_blank" rel="noreferrer"><img decoding="async" border="0" alt="{{ $page.name }}" src="{{ $page.picture | relURL }}"/></a></div><span class="fts-jal-fb-user-name"><a href="{{ $page.link }}" target="_blank" rel="noreferrer">{{ $page.name }}</a></span>{{ partial "fb-time.html" $p }}<div class="fts-clear"></div>
+{{- with $p.message }}<div class="fts-jal-fb-message">{{ partial "fb-text.html" . }}<div class="fts-clear"></div></div>{{ end -}}
+</div>
+{{- with $p.video }}
+<div class="fts-jal-fb-vid-wrap"><div class="fts-jal-fb-vid-picture" data-embed="{{ .embed }}" data-width="{{ .width }}" data-height="{{ .height }}"><img decoding="async" class="fts-jal-fb-vid-image" border="0" alt="{{ $page.name }}" src="{{ .image | relURL }}"/><div class="fts-jal-fb-vid-play-btn"></div></div><div class="fts-clear"></div></div>
+{{- else }}
+{{- if ge $n 4 }}<div class="fts-jal-fb-link-wrap fts-album-photos-wrap">
+  {{- $first := index $p.images 0 }}<a href="{{ $first.link }}" target="_blank" rel="noreferrer" class="fts-jal-fb-picture fts-fb-large-photo"><img decoding="async" border="0" alt="{{ $page.name }}" src="{{ $first.src | relURL }}"></a><div class="fts-clear"></div>
+  {{- $id := printf "fts-photos-%d_page" $i -}}
+  <div id="{{ $id }}" class="fts-more-photos-4-photos fts-fb-more-photos-wrap fts-facebook-inline-block-centered" style="max-width:1023px" data-ftsi-id={{ $id }} data-ftsi-columns="3" data-ftsi-margin="1px" data-ftsi-force-columns="yes">
+  {{- range $j, $img := after 1 (first 4 $p.images) }}
+    {{- $pos := index (slice "zero" "one" "two") $j -}}
+    <a href="{{ $img.link }}" target="_blank" rel="noreferrer" class="{{ if eq $j 1 }}fts-2-or-3-photos {{ end }}slicker-facebook-placeholder fts-fb-thumbs-wrap fts-4-photos fts-fb-thumb-{{ $pos }}-wrap fts-fb-large-photo" style="background:url({{ $img.src | relURL }});" title="Bild von Facebook" aria-label="Bild von Facebook">{{ if and (eq $j 2) (gt $n 4) }}<div class="fts-image-count-tint-underlay"></div><div class="fts-image-count"><span>+</span>{{ sub $n 4 }}</div>{{ end }}</a>
+  {{- end -}}
+  </div><div class="slicker-facebook-album-photoshadow"></div><div class="fts-clear"></div></div>
+{{- else if ge $n 1 }}<div class="fts-jal-fb-link-wrap fts-album-photos-wrap">
+  {{- if eq $n 1 }}
+    {{- with index $p.images 0 }}<a href="{{ .link }}" target="_blank" rel="noreferrer" class="fts-jal-fb-picture"><img decoding="async" border="0" alt="{{ $page.name }}" src="{{ .src | relURL }}"/></a>{{ end -}}
+  {{- else }}
+    {{- $id := printf "fts-photos-%d_page" $i -}}
+    <div class="fts-clear"></div><div id="{{ $id }}" class="fts-more-photos-2-or-3-photos fts-fb-more-photos-wrap fts-facebook-inline-block-centered fts-more-photos-auto-width" style="max-width:100%;" data-ftsi-id={{ $id }} data-ftsi-columns="2" data-ftsi-margin="1px" data-ftsi-force-columns="yes">
+    {{- range $p.images }}<a href="{{ .link }}" target="_blank" rel="noreferrer" class="slicker-facebook-placeholder fts-fb-thumbs-wrap fts-{{ $n }}-photos fts-fb-thumb-zero-wrap fts-fb-large-photo" style="background:url({{ .src | relURL }});" title="Bild von Facebook" aria-label="Bild von Facebook"></a>{{ end -}}
+    </div>
+  {{- end -}}
+  <div class="slicker-facebook-album-photoshadow"></div>
+  {{- if or $p.message $p.description $p.name_link }}<div class="fts-jal-fb-description-wrap fts-photo-caption-text">
+    {{- with $p.name_link }}<a href="{{ .url }}" target="_blank" rel="noreferrer" class="fts-jal-fb-name">{{ .text }}</a>{{ end -}}
+    {{- with $p.description }}<div class="fts-jal-fb-description">{{ partial "fb-text.html" . }}</div>{{ end -}}
+    <div class="fts-clear"></div></div>{{ end -}}
+  <div class="fts-clear"></div></div>
+{{- end -}}
+{{- end -}}
+<div class="fts-clear"></div></div><div class="fts-likes-shares-etc-wrap"><div class="fts-fb-likes-shares-etc-content"><a href="{{ $link }}" target="_blank" rel="noreferrer" class="{{ if $p.video }}fts-view-on-facebook-url {{ end }}fts-jal-fb-see-more"><span class="fts-count-wrap fts-likes-wrap">{{ with $p.likes }}<i class="icon-thumbs-up"></i>{{ . }}{{ end }}</span><span class="fts-count-wrap fts-comments-wrap">{{ with $p.comments }}<i class="icon-comments"></i>{{ . }}{{ end }}</span><span class="fts-count-wrap fts-shares-wrap">{{ with $p.shares }}<span class="fts-count-wrap fts-shares-wrap"><i class="icon-file"></i>{{ . }}</span>{{ end }}</span></a><div class="fts-shares-view-on-fb-wrap"><a href="{{ $link }}" target="_blank" rel="noreferrer" class="fts-view-on-facebook-url fts-jal-fb-see-more"><span class="fts-view-on-facebook">{{ $view }}</span></a><div class="fts-share-wrap"><a href="javascript:;" class="ft-gallery-link-popup" title="Social-Share-Optionen"></a><div class="ft-gallery-share-wrap"><a href="https://www.facebook.com/sharer/sharer.php?u={{ $link }}" target="_blank" rel="noreferrer" class="ft-galleryfacebook-icon" title="Share this post on Facebook"><i class="fa fa-facebook-square"></i></a><a href="https://twitter.com/intent/tweet?text={{ $link }}+1" target="_blank" rel="noreferrer" class="ft-gallerytwitter-icon" title="Share this post on Twitter"><i class="fa fa-twitter"></i></a><a href="https://www.linkedin.com/shareArticle?mini=true&amp;url={{ $link }}" target="_blank" rel="noreferrer" class="ft-gallerylinkedin-icon" title="Share this post on Linkedin"><i class="fa fa-linkedin"></i></a><a href="mailto:?subject=Shared Link&amp;body={{ $link }} - 1" target="_blank" rel="noreferrer" class="ft-galleryemail-icon" title="Share this post in your email"><i class="fa fa-envelope"></i></a></div></div></div></div></div><div class="fts-clear"></div></div>
+{{- end }}
+</div><div class="fts-clear"></div><div id="fb-root"></div>
+{{- end -}}

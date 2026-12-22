@@ -1,0 +1,6 @@
+{{- /* Root-relative links ("/kontakt/", "/wp-content/...") made relative to baseURL, so the site also
+       works below a sub path such as https://<user>.github.io/<repo>/. Input: an HTML string. */ -}}
+{{- $prefix := "" | relURL -}}
+{{- $s := replaceRE `(=["'])/([^/])` (printf "${1}%s${2}" $prefix) (string .) -}}
+{{- $s = replaceRE `(, )/(wp-content/)` (printf "${1}%s${2}" $prefix) $s -}}
+{{- $s | safeHTML -}}

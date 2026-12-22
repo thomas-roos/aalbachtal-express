@@ -1,0 +1,20 @@
+{{- /* One <li> of the top menu, with the classes WordPress gives it. */ -}}
+{{- $p := .page }}{{ $m := .item }}
+{{- $cls := slice "menu-item" }}
+{{- if $m.Page }}{{ $cls = $cls | append "menu-item-type-post_type" "menu-item-object-page" }}{{ else }}{{ $cls = $cls | append "menu-item-type-custom" "menu-item-object-custom" }}{{ end }}
+{{- if and $m.Page $m.Page.IsHome }}{{ $cls = $cls | append "menu-item-home" }}{{ end }}
+{{- if $m.HasChildren }}{{ $cls = $cls | append "menu-item-has-children" }}{{ end }}
+{{- $current := and $m.Page (eq $m.Page $p) }}
+{{- if $current }}{{ $cls = $cls | append "current-menu-item" "page_item" (printf "page-item-%v" $m.Page.Params.wp_id) "current_page_item" }}
+{{- else if and $m.HasChildren ($p.HasMenuCurrent "main" $m) }}{{ $cls = $cls | append "current-menu-ancestor" "current-menu-parent" (printf "current_page_parent current_page_ancestor") }}{{ end }}
+{{- $cls = $cls | append (printf "menu-item-%v" $m.Params.wpid) -}}
+<li id="menu-item-{{ $m.Params.wpid }}" class="{{ delimit $cls " " }}"><a{{ with $m.Params.target }} target="{{ . }}"{{ end }} href="{{ $m.URL }}"{{ if $current }} aria-current="page"{{ end }}>{{ $m.Name }}{{ if $m.HasChildren }}<svg class="icon icon-angle-down" aria-hidden="true" role="img"> <use href="#icon-angle-down" xlink:href="#icon-angle-down"></use> </svg>{{ end }}</a>
+{{- if $m.HasChildren }}
+<ul class="sub-menu">
+{{- range $m.Children }}
+	{{ partial "menu-item.html" (dict "page" $p "item" .) }}
+{{- end }}
+</ul>
+{{ end -}}
+</li>
+{{- /**/ -}}

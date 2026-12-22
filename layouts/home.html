@@ -1,0 +1,47 @@
+{{ define "main" }}
+<div id="primary" class="content-area">
+	<main id="main" class="site-main">
+
+		<article id="post-{{ .Params.wp_id }}" class="twentyseventeen-panel  post-{{ .Params.wp_id }} page type-page status-publish hentry" >
+
+	<div class="panel-content">
+		<div class="wrap">
+			<header class="entry-header">
+				<h2 class="entry-title">{{ .Title }}</h2>
+			</header><!-- .entry-header -->
+
+			<div class="entry-content">
+				{{ partial "facebook-feed.html" . }}
+				{{ partial "content.html" . }}
+			</div><!-- .entry-content -->
+
+		</div><!-- .wrap -->
+	</div><!-- .panel-content -->
+
+</article><!-- #post-{{ .Params.wp_id }} -->
+
+{{- range $i, $ref := site.Params.frontPanels }}
+{{- with site.GetPage $ref }}
+
+<article id="panel{{ add $i 1 }}" class="twentyseventeen-panel  post-{{ .Params.wp_id }} page type-page status-publish hentry" >
+
+	<div class="panel-content">
+		<div class="wrap">
+			<header class="entry-header">
+				<h2 class="entry-title">{{ .Title }}</h2>
+			</header><!-- .entry-header -->
+
+			<div class="entry-content">
+				{{ partial "content.html" . }}
+			</div><!-- .entry-content -->
+
+		</div><!-- .wrap -->
+	</div><!-- .panel-content -->
+
+</article><!-- #post-{{ .Params.wp_id }} -->
+{{- end }}
+{{- end }}
+
+	</main><!-- #main -->
+</div><!-- #primary -->
+{{ end }}

@@ -1,0 +1,11 @@
+{{- /* Post time as Feed Them Social shows it: params.feed.timeFormat is "relative" ("2 Monate zuvor")
+       or a Go time layout such as "02/01/2006 @ 15:04" (in params.feed.timezone). */ -}}
+{{- $p := . -}}
+{{- $f := site.Params.feed.timeFormat | default "relative" -}}
+{{- if not $p.created_time -}}
+<span class="fts-jal-fb-post-time">{{ $p.time_text }}</span>
+{{- else if eq $f "relative" -}}
+<span class="fts-jal-fb-post-time" data-time="{{ $p.created_time }}">{{ partial "reltime.html" $p.created_time }}</span>
+{{- else -}}
+<span class="fts-jal-fb-post-time">{{ (time.In (site.Params.feed.timezone | default "Europe/Berlin") (time.AsTime $p.created_time)).Format $f }}</span>
+{{- end -}}

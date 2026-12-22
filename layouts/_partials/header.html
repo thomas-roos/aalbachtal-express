@@ -1,0 +1,50 @@
+<header id="masthead" class="site-header">
+
+		<div class="custom-header">
+
+		<div class="custom-header-media">
+			{{- with site.Params.headerImage }}
+			<div id="wp-custom-header" class="wp-custom-header">{{ partial "fix-urls.html" (printf `<img src="/%s" width="%v" height="%v" alt="" srcset="%s" sizes="(max-width: 767px) 200vw, 100vw" decoding="async" fetchpriority="high" />` .src .width .height .srcset) }}</div>
+			{{- end }}		</div>
+
+	<div class="site-branding">
+	<div class="wrap">
+
+		{{ with site.Params.customLogo -}}
+		<a href="{{ "" | relURL }}" class="custom-logo-link" rel="home"{{ if $.IsHome }} aria-current="page"{{ end }}>{{ partial "fix-urls.html" (printf `<img width="%v" height="%v" src="/%s" class="custom-logo" alt="%s" decoding="async" srcset="%s" sizes="%s" />` .width .height .src .alt .srcset .sizes) }}</a>
+		{{- end }}
+		<div class="site-branding-text">
+			{{- if .IsHome }}
+							<h1 class="site-title"><a href="{{ "" | relURL }}" rel="home" aria-current="page">{{ site.Title }}</a></h1>
+			{{- else }}
+							<p class="site-title"><a href="{{ "" | relURL }}" rel="home" >{{ site.Title }}</a></p>
+			{{- end }}
+							<p class="site-description">{{ site.Params.description }}</p>
+					</div><!-- .site-branding-text -->
+
+	</div><!-- .wrap -->
+</div><!-- .site-branding -->
+
+</div><!-- .custom-header -->
+
+			<div class="navigation-top">
+				<div class="wrap">
+					<nav id="site-navigation" class="main-navigation" aria-label="Oberes Menü">
+	<button class="menu-toggle" aria-controls="top-menu" aria-expanded="false">
+		<svg class="icon icon-bars" aria-hidden="true" role="img"> <use href="#icon-bars" xlink:href="#icon-bars"></use> </svg><svg class="icon icon-close" aria-hidden="true" role="img"> <use href="#icon-close" xlink:href="#icon-close"></use> </svg>Menü	</button>
+
+	<div class="{{ site.Params.menuContainerClass | default "menu-main-container" }}"><ul id="top-menu" class="menu">
+{{- $page := . }}
+{{- range site.Menus.main }}
+{{ partial "menu-item.html" (dict "page" $page "item" .) }}
+{{- end }}
+</ul></div>
+	{{- if .IsHome }}
+			<a href="#content" class="menu-scroll-down"><svg class="icon icon-arrow-right" aria-hidden="true" role="img"> <use href="#icon-arrow-right" xlink:href="#icon-arrow-right"></use> </svg><span class="screen-reader-text">
+			Nach unten zum Inhalt scrollen		</span></a>
+	{{- end }}
+	</nav><!-- #site-navigation -->
+				</div><!-- .wrap -->
+			</div><!-- .navigation-top -->
+
+	</header><!-- #masthead -->
