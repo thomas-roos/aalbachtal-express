@@ -9,7 +9,7 @@
 	</header>
 	<div class="entry-content">
 		{{ .Content }}
-		{{- range (.RegularPages.ByDate.Reverse.GroupByParam "year" "desc") }}
+		{{- range .RegularPages.GroupByDate "2006" }}
 		<h2 class="gallery-year">{{ .Key }}</h2>
 		<ul class="gallery-albums">
 			{{- range .Pages }}
