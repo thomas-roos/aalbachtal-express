@@ -11,10 +11,11 @@ tools/fetch_facebook.json:
   max_size     longest side of the large image; thumb_size: edge of the square thumbnails
   quality      WebP quality
 
-Every such album with photos becomes content/fotos/<date>-<name>.md (JSON front matter, the album
+Every such album with photos becomes content/fotos/<event date>-<name>.md (JSON front matter, the album
 description as text) and static/fotos/<album>/{<photo id>.webp,t/<photo id>.webp}. Photos
 already on the site are not downloaded again; albums and photos deleted on Facebook disappear.
-An album keeps its address when it is renamed. Needs Pillow (pip install pillow).
+The event date comes from the album name when it starts with one ("2009-05-15_18 Musikfest"),
+otherwise it is the upload date; a renamed album moves to its new address. Needs Pillow (pip install pillow).
 
 Exit codes: 0 done (or disabled); 1 error, nothing changed on disk is guaranteed only for
 the album being processed; 3 no FB_PAGE_TOKEN.
@@ -63,6 +64,35 @@ def all_pages(path, token, **params):
         if not nxt:
             return
         data = graph(nxt, token)
+
+
+NAME_RE = re.compile(r"^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?(?:\s*(?:[-_+]|bis)\s*(\d{2})(?!\d)\.?)?\s*(?:[-–:]\s+)?(.*)$", re.S)
+
+
+def event_date(name, created):
+    """The event date from an album name like "2009-05-15_18 Musikfest" (Facebook's own date
+    is the upload date, often years later). Returns (date, date_text, year, title, key)."""
+    m = NAME_RE.match(name)
+    if m:
+        y, mo, d, d2, rest = m.groups()
+        y = int(y)
+        if mo and not 1 <= int(mo) <= 12:          # "2014-25 Jahre": no month after all
+            rest, mo, d, d2 = f"{mo}{('-' + d) if d else ''} {rest}".strip(), None, None, None
+        mo, d = int(mo) if mo else None, int(d) if d else None
+        if d and not 1 <= d <= 31:
+            d = None
+        if 1990 <= y <= created.year + 1:
+            if d:
+                text = f"{d:02d}.{mo:02d}.{y}"
+                if d2 and d < int(d2) <= 31:
+                    text = f"{d:02d}.–{int(d2):02d}.{mo:02d}.{y}"
+            elif mo:
+                text = f"{mo:02d}/{y}"
+            else:
+                text = str(y)
+            key = f"{y}-{mo:02d}-{d:02d}" if d else f"{y}-{mo:02d}" if mo else str(y)
+            return f"{y}-{mo or 1:02d}-{d or 1:02d}", text, y, rest.strip() or str(y), key
+    return created.strftime("%Y-%m-%d"), created.strftime("%d.%m.%Y"), created.year, name, created.strftime("%Y-%m-%d")
 
 
 def slugify(s):
@@ -131,14 +161,19 @@ def main():
             continue
         created = datetime.fromisoformat(al["created_time"].replace("+0000", "+00:00")).astimezone(TZ)
         name = (al.get("name") or "").strip() or "Fotos"
-        if al["id"] in known:
-            slug = known[al["id"]][0]
-        else:
-            base = slugify(f"{created:%Y-%m-%d} {name}") or al["id"]
-            slug, n = base, 2
-            while slug in used_slugs:
-                slug, n = f"{base}-{n}", n + 1
-            used_slugs.add(slug)
+        date, date_text, year, title, key = event_date(name, created)
+        old = known[al["id"]][0] if al["id"] in known else None
+        used_slugs.discard(old)
+        base = slugify(f"{key} {title}") or al["id"]
+        slug, n = base, 2
+        while slug in used_slugs:
+            slug, n = f"{base}-{n}", n + 1
+        used_slugs.add(slug)
+        if old and old != slug:                     # name changed (or older naming): move it
+            (CONTENT / f"{old}.md").unlink(missing_ok=True)
+            if (STATIC / old).exists() and not (STATIC / slug).exists():
+                (STATIC / old).rename(STATIC / slug)
+            report.append(f"{old} -> {slug}")
         seen.add(al["id"])
         out = STATIC / slug
         (out / "t").mkdir(parents=True, exist_ok=True)
@@ -163,8 +198,7 @@ def main():
                 (out / "t" / p.name).unlink(missing_ok=True)
         if not images:
             continue
-        front = {"title": name, "date": created.strftime("%Y-%m-%d"), "date_text": created.strftime("%d.%m.%Y"),
-                 "year": created.year, "facebook_id": al["id"], "facebook": al.get("link", ""),
+        front = {"title": title, "date": date, "date_text": date_text, "year": year, "facebook_id": al["id"], "facebook": al.get("link", ""),
                  "images": images, "generated": MARK}
         write_album(slug, front, al.get("description", ""))
         new_photos += added
