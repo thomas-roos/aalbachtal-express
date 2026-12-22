@@ -184,6 +184,7 @@ def main():
             if (STATIC / old).exists() and not (STATIC / slug).exists():
                 (STATIC / old).rename(STATIC / slug)
             report.append(f"{old} -> {slug}")
+            print(report[-1], flush=True)
         seen.add(al["id"])
         out = STATIC / slug
         (out / "t").mkdir(parents=True, exist_ok=True)
@@ -213,18 +214,19 @@ def main():
         write_album(slug, front, al.get("description", ""))
         new_photos += added
         report.append(f"{slug}: {len(images)} photos ({added} new)")
+        print(report[-1], flush=True)
 
     for fid, (slug, _) in known.items():
         if fid not in seen:
             (CONTENT / f"{slug}.md").unlink()
             shutil.rmtree(STATIC / slug, ignore_errors=True)
             report.append(f"{slug}: removed (no longer on Facebook)")
+            print(report[-1], flush=True)
 
     index = CONTENT / "_index.md"
     if not index.exists():
         index.write_text(json.dumps({"title": "Fotos", "menus": {"main": {
             "weight": int(CFG.get("menu_weight", 25)), "params": {"wpid": "fotos"}}}}, ensure_ascii=False, indent=1) + "\n")
-    print("\n".join(report))
     mb = sum(p.stat().st_size for p in STATIC.rglob("*.webp")) / 1e6 if STATIC.exists() else 0
     msg = f"Facebook albums: {len(seen)} albums, {new_photos} new photos; static/fotos {mb:.0f} MB"
     print(msg)
