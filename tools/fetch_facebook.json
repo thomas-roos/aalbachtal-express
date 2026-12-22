@@ -4,6 +4,13 @@
   "wordpress_time_format": "%d/%m/%Y @ %H:%M",
   "timezone": "Europe/Berlin",
   "albums": {
-    "enabled": false
+    "enabled": true,
+    "types": [
+      "normal"
+    ],
+    "max_size": 1600,
+    "thumb_size": 360,
+    "quality": 82,
+    "menu_weight": 25
   }
 }

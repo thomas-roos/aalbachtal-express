@@ -47,28 +47,12 @@ Every scheduled run also re-enables the schedule, which GitHub would otherwise s
   `tools/facebook_token.py . ../<other repo>` logs in via the browser, stores the secret in both
   repositories and starts the workflow. Without a token the feed comes from the WordPress page while that still exists.
 - **Fotos from Facebook**: when `albums.enabled` is true in `tools/fetch_facebook.json`, the same run
-  turns every photo album of the Facebook page (except profile and cover pictures, `skip_types`)
-  into a gallery album under `/fotos/` (`tools/fetch_facebook_albums.py`): new albums and photos
-  appear automatically, deleted ones disappear. Sites with `enabled: false` use
-  `tools/import_gallery.py` (local photo archive) instead.
+  turns every photo album created on the Facebook page (`types`: "normal"; not Facebook's own
+  timeline, mobile-upload, profile or cover albums) into a gallery album under `/fotos/`
+  (`tools/fetch_facebook_albums.py`): new albums and photos appear automatically, deleted ones
+  disappear. Photos are stored as WebP (longest side `max_size`, square thumbnails). Old photos
+  stay in the Git history; if the repository grows too big, rewrite the history and force-push.
 - **Termine**: the Google calendar is embedded live, so it needs no update.
-
-## Fotos (gallery)
-
-`/fotos/` shows the photo albums from the local archive (`source` in `tools/import_gallery.json`).
-Each album folder is named `<date> <name>` (e.g. `2026-07-06 Kiliani`); only its subfolder `online`
-(and the folders inside it) is published. To update the site:
-
-```sh
-tools/import_gallery.py        # --dry-run lists the changes first
-git add content/fotos static/fotos && git commit -m "Fotos: …" && git push
-```
-
-The script shrinks the photos (longest side `max_size`, square thumbnails), writes WebP without
-metadata (no camera or GPS data), can add a `logo`, and only converts new or changed photos. Albums
-outside `keep_years` (or before `from_year`) and photos removed from `online` disappear from the site.
-Videos are skipped. Old photos stay in the Git history; if the repository gets too big, rewrite the
-history and force-push. Folder names that make poor titles can be renamed in `titles`.
 
 ## GitHub Pages and the domain
 

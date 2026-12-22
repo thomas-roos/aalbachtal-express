@@ -4,13 +4,14 @@
 Runs in the deploy workflow after tools/fetch_facebook.py, with the same Page token
 (FB_PAGE_TOKEN, optional FB_PAGE_ID and FB_GRAPH_VERSION). Settings: "albums" in
 tools/fetch_facebook.json:
-  enabled      false (or missing): do nothing, exit 0 (the site gets its photos elsewhere,
-               e.g. tools/import_gallery.py)
-  skip_types   Facebook album types left out, default ["profile", "cover"]
+  enabled      false (or missing): do nothing, exit 0
+  types        Facebook album types to show, default ["normal"]: the albums created on the
+               page; Facebook's own albums (profile, cover, wall = timeline photos, mobile
+               uploads, app) are left out
   max_size     longest side of the large image; thumb_size: edge of the square thumbnails
   quality      WebP quality
 
-Every album with photos becomes content/fotos/<date>-<name>.md (JSON front matter, the album
+Every such album with photos becomes content/fotos/<date>-<name>.md (JSON front matter, the album
 description as text) and static/fotos/<album>/{<photo id>.webp,t/<photo id>.webp}. Photos
 already on the site are not downloaded again; albums and photos deleted on Facebook disappear.
 An album keeps its address when it is renamed. Needs Pillow (pip install pillow).
@@ -118,7 +119,7 @@ def main():
         print("No FB_PAGE_TOKEN: the gallery stays as committed.")
         return 3
     page = os.environ.get("FB_PAGE_ID") or "me"
-    skip = set(CFG.get("skip_types", ["profile", "cover"]))
+    types = set(CFG.get("types", ["normal"]))
     CONTENT.mkdir(parents=True, exist_ok=True)
     known = existing_albums()
     used_slugs = {p.stem for p in CONTENT.glob("*.md")}
@@ -126,7 +127,7 @@ def main():
 
     albums = list(all_pages(f"{page}/albums", token, fields="id,name,type,created_time,description,link,count", limit=100))
     for al in albums:
-        if al.get("type") in skip or not al.get("count"):
+        if al.get("type") not in types or not al.get("count"):
             continue
         created = datetime.fromisoformat(al["created_time"].replace("+0000", "+00:00")).astimezone(TZ)
         name = (al.get("name") or "").strip() or "Fotos"
