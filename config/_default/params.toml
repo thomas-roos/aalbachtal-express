@@ -7,10 +7,11 @@ menuContainerClass = "menu-menu-container"
 footerWidgets = "<aside class=\"widget-area\" aria-label=\"Footer\">\n\t\t\t\t\t<div class=\"widget-column footer-widget-1\">\n\t\t\t\t<section id=\"block-5\" class=\"widget widget_block\">\n<div class=\"wp-block-group\"><div class=\"wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow\"></div></div>\n</section>\t\t\t</div>\n\t\t\t\t</aside><!-- .widget-area -->"
 
 [headerImage]
-  src = "wp-content/uploads/2026/01/cropped-abte_2025_2_small.jpg"
-  width = 2000
-  height = 1199
-  srcset = "/wp-content/uploads/2026/01/cropped-abte_2025_2_small.jpg 2000w, /wp-content/uploads/2026/01/cropped-abte_2025_2_small-300x180.jpg 300w, /wp-content/uploads/2026/01/cropped-abte_2025_2_small-1024x614.jpg 1024w, /wp-content/uploads/2026/01/cropped-abte_2025_2_small-768x460.jpg 768w, /wp-content/uploads/2026/01/cropped-abte_2025_2_small-1536x921.jpg 1536w"
+  # 2500/2000 rendered from the edited original (2500x1667, Lightroom export of the 2025-03-29 Würzburg photo)
+  src = "wp-content/uploads/2026/01/header-abte_2025_2-2500x1499.jpg"
+  width = 2500
+  height = 1499
+  srcset = "/wp-content/uploads/2026/01/header-abte_2025_2-2500x1499.jpg 2500w, /wp-content/uploads/2026/01/header-abte_2025_2-2000x1199.jpg 2000w, /wp-content/uploads/2026/01/cropped-abte_2025_2_small-1536x921.jpg 1536w, /wp-content/uploads/2026/01/cropped-abte_2025_2_small-1024x614.jpg 1024w, /wp-content/uploads/2026/01/cropped-abte_2025_2_small-768x460.jpg 768w, /wp-content/uploads/2026/01/cropped-abte_2025_2_small-300x180.jpg 300w"
 
 [siteIcon]
   icon32 = "wp-content/uploads/2024/11/cropped-cropped-aalbachtal-express-logo_muster-300x100-1-32x32.jpg"
