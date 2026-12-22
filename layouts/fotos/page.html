@@ -1,0 +1,30 @@
+{{ define "main" }}
+{{- /* One album made by tools/import_gallery.py: thumbnails; a click opens the lightbox (js/gallery.js). */ -}}
+{{- $dir := printf "fotos/%s/" .File.ContentBaseName }}
+<div class="wrap">
+	<div id="primary" class="content-area">
+		<main id="main" class="site-main">
+<article class="page type-page status-publish hentry gallery-album">
+	<header class="entry-header">
+		<h1 class="entry-title">{{ .Title }}</h1>
+		<p class="gallery-album-meta">{{ .Params.date_text }} · {{ len .Params.images }} Fotos · <a href="{{ .Parent.RelPermalink }}">alle Alben</a></p>
+	</header>
+	<div class="entry-content">
+		{{ .Content }}
+		<div class="gallery-grid">
+			{{- range $i, $img := .Params.images }}
+			<a href="{{ printf "%s%s.webp" $dir (index $img 0) | relURL }}" data-w="{{ index $img 1 }}" data-h="{{ index $img 2 }}"><img src="{{ printf "%st/%s.webp" $dir (index $img 0) | relURL }}" alt="{{ $.Title }}, Foto {{ add $i 1 }}" width="360" height="360" loading="lazy"></a>
+			{{- end }}
+		</div>
+		<nav class="gallery-nav">
+			{{- with .NextInSection }}<a href="{{ .RelPermalink }}" class="gallery-prev">← {{ .Title }} ({{ .Params.date_text }})</a>{{ end }}
+			{{- with .PrevInSection }}<a href="{{ .RelPermalink }}" class="gallery-next">{{ .Title }} ({{ .Params.date_text }}) →</a>{{ end }}
+		</nav>
+	</div>
+</article>
+		</main>
+	</div>
+</div>
+<link rel="stylesheet" href="{{ "css/gallery.css" | relURL }}">
+<script defer src="{{ "js/gallery.js" | relURL }}"></script>
+{{ end }}

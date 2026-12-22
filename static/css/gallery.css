@@ -1,0 +1,30 @@
+/* Photo gallery (layouts/fotos/), in the style of Twenty Seventeen. */
+.gallery-year { margin-top: 2em; }
+.gallery-albums { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5em; }
+.gallery-albums li { margin: 0; }
+.gallery-albums a { display: block; box-shadow: none; text-decoration: none; }
+.gallery-albums img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: .5em; transition: opacity .2s; }
+.gallery-albums a:hover img, .gallery-albums a:focus img { opacity: .8; }
+.gallery-album-title { display: block; font-weight: 600; color: #222; }
+.gallery-album-meta { display: block; font-size: .8em; color: #767676; }
+.gallery-album .entry-header .gallery-album-meta { margin-top: .5em; font-size: .9em; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.gallery-grid a { display: block; box-shadow: none; }
+.gallery-grid img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; transition: opacity .2s; }
+.gallery-grid a:hover img, .gallery-grid a:focus img { opacity: .8; }
+.gallery-nav { display: flex; justify-content: space-between; gap: 1em; margin-top: 2em; font-size: .9em; }
+.gallery-next { margin-left: auto; text-align: right; }
+@media screen and (min-width: 48em) {
+	.page-one-column .gallery-overview .entry-content, .page-one-column .gallery-album .entry-content { max-width: 100%; }
+}
+/* Lightbox */
+.lb { position: fixed; inset: 0; z-index: 100000; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
+.lb[hidden] { display: none; }
+.lb img { max-width: 96vw; max-height: 88vh; width: auto; height: auto; box-shadow: 0 0 30px rgba(0,0,0,.6); user-select: none; }
+.lb button { position: absolute; background: none !important; border: 0; color: #fff !important; font-size: 56px !important; font-weight: 300; line-height: 1; padding: .3em .5em; cursor: pointer; opacity: .8; text-shadow: 0 0 6px #000; }
+.lb button:hover, .lb button:focus { opacity: 1; background: none; }
+.lb .lb-close { top: 0; right: 0; }
+.lb .lb-prev { left: 0; top: 50%; transform: translateY(-50%); }
+.lb .lb-next { right: 0; top: 50%; transform: translateY(-50%); }
+.lb .lb-count { position: absolute; bottom: .8em; left: 0; right: 0; text-align: center; color: #ddd; font-size: .9em; }
+body.lb-open { overflow: hidden; }

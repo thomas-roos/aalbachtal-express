@@ -48,6 +48,23 @@ Every scheduled run also re-enables the schedule, which GitHub would otherwise s
   repositories and starts the workflow. Without a token the feed comes from the WordPress page while that still exists.
 - **Termine**: the Google calendar is embedded live, so it needs no update.
 
+## Fotos (gallery)
+
+`/fotos/` shows the photo albums from the local archive (`source` in `tools/import_gallery.json`).
+Each album folder is named `<date> <name>` (e.g. `2026-07-06 Kiliani`); only its subfolder `online`
+(and the folders inside it) is published. To update the site:
+
+```sh
+tools/import_gallery.py        # --dry-run lists the changes first
+git add content/fotos static/fotos && git commit -m "Fotos: …" && git push
+```
+
+The script shrinks the photos (longest side `max_size`, square thumbnails), writes WebP without
+metadata (no camera or GPS data), can add a `logo`, and only converts new or changed photos. Albums
+outside `keep_years` (or before `from_year`) and photos removed from `online` disappear from the site.
+Videos are skipped. Old photos stay in the Git history; if the repository gets too big, rewrite the
+history and force-push. Folder names that make poor titles can be renamed in `titles`.
+
 ## GitHub Pages and the domain
 
 Settings → Pages → Source: "GitHub Actions". The site is then at

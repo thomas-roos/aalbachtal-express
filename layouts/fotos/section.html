@@ -1,0 +1,31 @@
+{{ define "main" }}
+{{- /* Photo gallery overview: the albums made by tools/import_gallery.py, newest first, by year. */ -}}
+<div class="wrap">
+	<div id="primary" class="content-area">
+		<main id="main" class="site-main">
+<article class="page type-page status-publish hentry gallery-overview">
+	<header class="entry-header">
+		<h1 class="entry-title">{{ .Title }}</h1>
+	</header>
+	<div class="entry-content">
+		{{ .Content }}
+		{{- range (.RegularPages.ByDate.Reverse.GroupByParam "year" "desc") }}
+		<h2 class="gallery-year">{{ .Key }}</h2>
+		<ul class="gallery-albums">
+			{{- range .Pages }}
+			{{- $first := index .Params.images 0 }}
+			<li><a href="{{ .RelPermalink }}">
+				<img src="{{ printf "fotos/%s/t/%s.webp" .File.ContentBaseName (index $first 0) | relURL }}" alt="" width="360" height="360" loading="lazy">
+				<span class="gallery-album-title">{{ .Title }}</span>
+				<span class="gallery-album-meta">{{ .Params.date_text }} · {{ len .Params.images }} Fotos</span>
+			</a></li>
+			{{- end }}
+		</ul>
+		{{- end }}
+	</div>
+</article>
+		</main>
+	</div>
+</div>
+<link rel="stylesheet" href="{{ "css/gallery.css" | relURL }}">
+{{ end }}
