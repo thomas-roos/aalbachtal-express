@@ -7,6 +7,26 @@
   },
   "posts": [
     {
+      "id": "115534715141985_1864706138990835",
+      "permalink": "https://www.facebook.com/1862285355899580/posts/1864706138990835",
+      "created_time": "2026-12-24T16:41:17+0000",
+      "time_text": null,
+      "message": "Wir der Aalbachtal Express wünschen euch und euren Herzensmenschen ein magisches Weihnachtsfest, ein paar ruhige und besinnliche Stunden und natürlich jede Menge tolle Geschenke vom Christkind. 😃 Tank neue Energie, damit wir am 5.1.2027 gemeinsam in Holzkirchhausen durchstarten können. 🥳 #froheweihnachten #merrychristmas #christkind #besinnlichezeit",
+      "description": "",
+      "name_link": null,
+      "images": [
+        {
+          "src": "feed/d8054a087502368b.jpg",
+          "link": "https://www.facebook.com/photo.php?fbid=1864706105657505&set=a.524724456322350&type=3"
+        }
+      ],
+      "photo_count": 1,
+      "video": null,
+      "likes": 8,
+      "comments": 0,
+      "shares": 0
+    },
+    {
       "id": "115534715141985_1808272991300817",
       "permalink": "https://www.facebook.com/1862285355899580/posts/1808272991300817",
       "created_time": "2026-11-10T17:00:12+0000",
@@ -141,39 +161,7 @@
       "likes": 3,
       "comments": 0,
       "shares": 0
-    },
-    {
-      "id": "115534715141985_1781725717288878",
-      "permalink": "https://www.facebook.com/1862285355899580/posts/1781725717288878",
-      "created_time": "2026-10-19T16:00:44+0000",
-      "time_text": null,
-      "message": "- 🚂📍Revenahe, Oktoberfest, 03.10.2026 - Auch am zweiten Abend habt ihr mit uns das Festzelt abgerissen! Grandioses Wochenende, das definitiv in Erinnerung bleibt! Bis nächstes Jahr, Revenahe 😍🔥 #revenahe #oktoberfest #wiesn #aalbachtalexpress #djjannik",
-      "description": "",
-      "name_link": null,
-      "images": [
-        {
-          "src": "feed/39901358a9a8f5c8.jpg",
-          "link": "https://www.facebook.com/photo.php?fbid=1781725533955563&set=a.524724456322350&type=3"
-        },
-        {
-          "src": "feed/1f76a905b172e259.jpg",
-          "link": "https://www.facebook.com/photo.php?fbid=1781725553955561&set=a.524724456322350&type=3"
-        },
-        {
-          "src": "feed/3983234193dc4377.jpg",
-          "link": "https://www.facebook.com/photo.php?fbid=1781725543955562&set=a.524724456322350&type=3"
-        },
-        {
-          "src": "feed/4eaf6e939fb11e93.jpg",
-          "link": "https://www.facebook.com/photo.php?fbid=1781725567288893&set=a.524724456322350&type=3"
-        }
-      ],
-      "photo_count": 20,
-      "video": null,
-      "likes": 14,
-      "comments": 0,
-      "shares": 0
     }
   ],
-  "updated": "2026-12-22T18:16:52Z"
+  "updated": "2026-12-24T18:37:22Z"
 }
